@@ -1,7 +1,7 @@
 A watchface for Major Arena Soccer League fans. Pick your team and its logo fills the face, with the next game underneath. Don't pick a team to get the league's next game, with both logos on a split background.
 
 GAME BAR
-• Before the game: opponent, date and start time, or a countdown ("in 2h 05m"). Shows "Today" on game day.
+• Before the game: opponent, date and start time, a countdown ("in 2h 05m"), or both. Shows "Today" on game day.
 • During the game: period and clock, plus the live score.
 • No-spoilers mode (the default) shows the period and clock but not the score.
 • After the game: the final score for a few hours (when scores are on).

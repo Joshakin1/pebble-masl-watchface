@@ -156,7 +156,8 @@ module.exports = [
         defaultValue: 'time',
         options: [
           { label: 'Start time', value: 'time' },
-          { label: 'Countdown', value: 'countdown' }
+          { label: 'Countdown', value: 'countdown' },
+          { label: 'Countdown and start time', value: 'both' }
         ]
       },
       {

@@ -75,6 +75,9 @@ emulator, so spacing on a real watch will differ slightly.
   - Scheduled: `@ Wave - Sat 11/28` over the start time or a countdown
     (`in 3d 4h`, `in 2h 05m`, `in 12m`; or down to minutes, `in 3d 4h 12m`;
     or down to seconds, `3d 04:12:30` / `in 1:59:42`). Shows `Today` on game day.
+    Or both: the start time moves up next to the opponent, `@ Wave - Sat 7:05pm`
+    over `in 3d 4h`, or `@ Wave - 7:05pm` on game day. When that's too wide,
+    the weekday is dropped.
     Start times follow the watch's 12/24 hour setting, or are always one or
     the other (`7:05pm EST` / `19:05 EST`).
   - Live: `LIVE - 2nd 4:12` (or `LIVE - Halftime`) over the score, or over
@@ -134,7 +137,7 @@ emulator, so spacing on a real watch will differ slightly.
 | When my team has no game listed | Say "No games listed" / League's next game, keep my team's logo and colors / League's next game in league mode (only with a team picked) | Say "No games listed" |
 | When other teams are playing live | Keep showing my team's game / Show their game in my team's look / Show their game with both teams' logos (only with a team picked) | Keep showing my team's game |
 | Show other live games | Only on days my team doesn't play / Whenever my team's game isn't live | Only on days my team doesn't play |
-| Show | Start time / Countdown to start | Start time |
+| Before the game, show | Start time / Countdown / Countdown and start time | Start time |
 | Countdown shows | Days and hours / Down to minutes / Down to seconds | Days and hours |
 | Start times in | Eastern (as listed) / My time zone / Home team's time zone | Eastern |
 | Start time clock | Same as the watch's clock / 12 hour / 24 hour | Same as the watch |
@@ -239,7 +242,7 @@ can't get otherwise). A tap moves to the next scene:
 
 1. Team view: the Wave's next game
 2. Split view: a live Comets at Ambush game with scores
-3. League mode with a countdown
+3. League mode with a countdown and the start time
 4. A Strykers final on a light custom background, with seconds
 
 To change a scene, edit `demo_scene()` in `src/c/main.c`. If you add or
