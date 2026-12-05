@@ -33,7 +33,9 @@
 #define DEFAULT_REFRESH 30
 
 enum { STATE_NONE, STATE_SCHEDULED, STATE_LIVE, STATE_FINAL };
-enum { MODE_START_TIME, MODE_COUNTDOWN };
+// Before the game: the start time, a countdown, or the countdown with the
+// start time moved up to the first line.
+enum { MODE_START_TIME, MODE_COUNTDOWN, MODE_BOTH };
 enum { BAR_PRIMARY, BAR_SECONDARY, BAR_CUSTOM };
 enum { BATTERY_ALWAYS, BATTERY_LOW, BATTERY_NEVER };
 // What the battery item shows: the icon, the percentage, or both.
@@ -576,8 +578,12 @@ static bool is_today(time_t when) {
   return today.tm_year == then.tm_year && today.tm_yday == then.tm_yday;
 }
 
+static bool countdown_shown(const Game *g) {
+  return (g->mode == MODE_COUNTDOWN || g->mode == MODE_BOTH) && g->start;
+}
+
 static bool countdown_running(void) {
-  return s_game.state == STATE_SCHEDULED && s_game.mode == MODE_COUNTDOWN &&
+  return s_game.state == STATE_SCHEDULED && countdown_shown(&s_game) &&
          s_game.start > (int32_t)clock_now();
 }
 
@@ -642,12 +648,23 @@ static void format_start(char *buf, size_t size, const char *time) {
   snprintf(buf, size, "%02d:%02d%s", h, m, p + 2);
 }
 
+// The start time without its time zone, for the first line: "7:05pm" or
+// "19:05".
+static void format_start_short(char *buf, size_t size, const char *time) {
+  format_start(buf, size, time);
+  char *space = strchr(buf, ' ');
+  if (space) *space = '\0';
+}
+
 // The two lines in the game bar.
 //   Scheduled:  "@ Wave - Sat 11/28" / "7:05pm EST" or "in 3d 4h"
+//               or with both, "@ Wave - Sat 7:05pm" / "in 3d 4h" ("@ Wave -
+//               7:05pm" on game day, where the countdown says it's today)
 //   Live:       "LIVE - 2nd 4:12"    / "STL 3 - 2 MKE", or "@ Wave" with no spoilers
 //   Final:      "FINAL"              / "STL 3 - 2 MKE" (only sent with scores on)
-// With no team selected, "@ Wave" becomes "KC @ STL".
-static void format_lines(char *l1, size_t n1, char *l2, size_t n2) {
+// With no team selected, "@ Wave" becomes "KC @ STL". `compact` drops the
+// weekday from "Sat 7:05pm", for when the first line is too wide.
+static void format_lines(char *l1, size_t n1, char *l2, size_t n2, bool compact) {
   const Game *g = &s_game;
   char away[8], home[8], who[24];
   team_code(g->away, away, sizeof(away));
@@ -663,12 +680,22 @@ static void format_lines(char *l1, size_t n1, char *l2, size_t n2) {
   switch (g->state) {
     case STATE_SCHEDULED: {
       const char *day = g->start && is_today(g->start) ? "Today" : g->day;
-      if (day[0]) {
+      if (g->mode == MODE_BOTH && g->start && g->time[0]) {
+        char time[14], weekday[4] = "";
+        format_start_short(time, sizeof(time), g->time);
+        if (!compact && !is_today(g->start)) {
+          // "Sat" from "Sat 11/28"
+          snprintf(weekday, sizeof(weekday), "%s", g->day);
+          char *space = strchr(weekday, ' ');
+          if (space) *space = '\0';
+        }
+        snprintf(l1, n1, "%s - %s%s%s", who, weekday, weekday[0] ? " " : "", time);
+      } else if (day[0]) {
         snprintf(l1, n1, "%s - %s", who, day);
       } else {
         snprintf(l1, n1, "%s", who);
       }
-      if (g->mode == MODE_COUNTDOWN && g->start) {
+      if (countdown_shown(g)) {
         format_countdown(l2, n2, g->start, g->countdown);
       } else {
         format_start(l2, n2, g->time);
@@ -1465,8 +1492,14 @@ static void canvas_update(Layer *layer, GContext *ctx) {
 
   // Game bar
   char line1[32], line2[32];
-  format_lines(line1, sizeof(line1), line2, sizeof(line2));
+  format_lines(line1, sizeof(line1), line2, sizeof(line2), false);
   GColor bar_text = text_on(bar);
+  // "vs Strykers - Sat 7:05pm" can be too wide too. The countdown says how
+  // many days away the game is, so the weekday is the part to drop.
+  if (s_game.state == STATE_SCHEDULED && s_game.mode == MODE_BOTH &&
+      text_width(line1, l->line1_font) > l->line1.size.w) {
+    format_lines(line1, sizeof(line1), line2, sizeof(line2), true);
+  }
   // "LIVE - 2nd 10:12" can run wide on the smaller screens. The clock says
   // the game is live on its own, so drop "LIVE - " rather than cut it off.
   if (s_game.state == STATE_LIVE && s_game.detail[0] &&
@@ -1587,7 +1620,7 @@ static void demo_scene(int scene) {
       g.home_score = 6;
       demo_weather(&g, WX_PARTLY_MOON, 38);
       break;
-    case 2:  // League mode (no team picked) with a countdown
+    case 2:  // League mode (no team picked) with a countdown and start time
       s_demo_now = demo_time(21, 15, 22, 0);
       strcpy(g.away, "Blast");
       strcpy(g.home, "Sockers");
@@ -1595,7 +1628,7 @@ static void demo_scene(int scene) {
       strcpy(g.time, "7:35pm PST");
       g.start = demo_time(23, 19, 35, 0);
       g.state = STATE_SCHEDULED;
-      g.mode = MODE_COUNTDOWN;
+      g.mode = MODE_BOTH;
       g.countdown = COUNTDOWN_MINUTES;
       demo_weather(&g, WX_SUN, 58);
       break;

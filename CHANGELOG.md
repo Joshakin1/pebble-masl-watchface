@@ -39,6 +39,10 @@ Suggested version: **1.2.0** (it has a new feature).
   with both teams' logos. It can be only on days your team doesn't play (the
   default once it's turned on) or whenever your team's game isn't live. Your
   own live game always comes first. Off by default.
+- A countdown with the start time: "Countdown and start time" under "Before
+  the game, show". The start time moves up next to the opponent, "@ Wave -
+  Sat 7:05pm" over "in 3d 4h", or "@ Wave - 7:05pm" on game day. Where
+  that's too wide for the screen, the weekday is dropped.
 
 ### Fixed
 

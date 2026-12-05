@@ -385,7 +385,7 @@ function timeSize(s) {
 // options in the order they're listed here.
 function displayMessage(s) {
   return { Team: s.team, View: s.view === 'split' ? 1 : 0,
-           Mode: s.mode === 'countdown' ? 1 : 0,
+           Mode: Math.max(0, ['time', 'countdown', 'both'].indexOf(s.mode)),
            BarColor: Math.max(0, ['primary', 'secondary', 'custom'].indexOf(s.barColor)),
            CustomColor: s.customColor,
            Battery: Math.max(0, ['always', 'low', 'never'].indexOf(s.battery)),

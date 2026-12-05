@@ -31,7 +31,7 @@ module.exports = function () {
       show('NoTeamGame', team);
       show('OtherLive', team);
       show('OtherLiveWhen', team && get('OtherLive') !== 'off');
-      show('CountdownDetail', get('Mode') === 'countdown');
+      show('CountdownDetail', get('Mode') !== 'time');
       show('GameClock', get('Mode') !== 'countdown');
       show('SecondsBacklight', !!get('Seconds'));
 
