@@ -277,7 +277,9 @@ If a logo is mostly black or the team's background color, add a swap to
 - Not tested on round hardware (chalk and gabbro). Their layouts have only
   been checked in the emulator and on a desktop, so spacing near the curved
   edge may be off on a real round watch.
-- Running on a Pebble Time 2 (emery) and in CloudPebble's emulator. The C
+- Running on a Pebble Time 2 (emery), a Pebble Time Steel (basalt) and in
+  CloudPebble's emulator. Not yet tried on black-and-white hardware (diorite
+  and flint). The C
   code has also been type-checked against a stub header, and the phone code
   tested in Node against the live ticker and a made-up live/final game.
 - The three-spot top row, Bluetooth icon, steps, heart rate, date formats
