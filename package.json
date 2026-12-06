@@ -52,6 +52,7 @@
       "League",
       "ShowScores",
       "LiveInterval",
+      "LiveOnly",
       "BgColor",
       "CustomBg",
       "Weather",

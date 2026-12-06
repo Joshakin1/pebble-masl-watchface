@@ -43,6 +43,9 @@ Suggested version: **1.2.0** (it has a new feature).
   the game, show". The start time moves up next to the opponent, "@ Wave -
   Sat 7:05pm" over "in 3d 4h", or "@ Wave - 7:05pm" on game day. Where
   that's too wide for the screen, the weekday is dropped.
+- "Only show LIVE during games", under Live games in settings while Show
+  scores is off: the game bar says just "LIVE" for the whole game, with no
+  period or clock. Off by default.
 
 ### Fixed
 
