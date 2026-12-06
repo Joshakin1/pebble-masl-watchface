@@ -234,11 +234,16 @@ function teamGames(games, s) {
 // can't be known. 0 for anything else.
 function liveProgress(status) {
   var t = (status || '').toLowerCase();
-  if (/(^|[^a-z])ot\d*([^a-z]|$)|overtime|shootout/.test(t)) return 100;
+  if (extraTime(t)) return 100;
   if (/half/.test(t)) return 2.5;
   var m = t.match(/(\d)(st|nd|rd|th)/);
   if (m) return +m[1] + (/end|break|int/.test(t) ? 0.5 : 0);
   return 0;
+}
+
+// Whether a live game's status is overtime or a shootout ("OT1", "SO").
+function extraTime(status) {
+  return /(^|[^a-z])(ot\d*|so)([^a-z]|$)|overtime|shootout/i.test(status || '');
 }
 
 // The live games furthest along, all in the same period: the earliest
@@ -451,7 +456,10 @@ function gameMessage(game, s, now, league, wake) {
   msg.Start = game.start ? Math.floor(game.start.getTime() / 1000) : 0;
   msg.Day = when.day;
   msg.Time = when.time;
-  msg.Detail = game.state === LIVE ? game.status : '';
+  // With no spoilers, overtime or a shootout would give away that the game
+  // was tied, so the watch shows just "LIVE" then.
+  msg.Detail = game.state === LIVE && (s.showScores || !extraTime(game.status))
+    ? game.status : '';
   msg.AwayScore = s.showScores ? game.awayScore : -1;
   msg.HomeScore = s.showScores ? game.homeScore : -1;
   return msg;
@@ -485,7 +493,12 @@ function readClock(html, now) {
   } catch (e) {
     return null;
   }
-  var period = +clock.period || 0, gone = parseFloat(clock.time);
+  var lengths = m[2].split(',');
+  // Regulation periods come as numbers, overtime as "OT1", "OT2"...: those
+  // are counted on after the regulation periods.
+  var ot = String(clock.period).match(/^OT(\d*)$/i);
+  var period = ot ? lengths.length + (+ot[1] || 1) : +clock.period || 0;
+  var gone = parseFloat(clock.time);
   if (!period || isNaN(gone)) return null;
   if (clock.running && clock.started_at) {
     // "2026-11-27 23:38:15 +0000"
@@ -496,7 +509,6 @@ function readClock(html, now) {
       gone += Math.max(0, (now - started) / 1000);
     }
   }
-  var lengths = m[2].split(',');
   var mins = period <= lengths.length ? +lengths[period - 1] : +m[3];
   if (!mins) return null;
   var left = Math.max(0, Math.ceil(mins * 60 - gone)), after = 0;

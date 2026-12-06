@@ -50,6 +50,12 @@ Suggested version: **1.2.0** (it has a new feature).
   3rd during the break. It now says "Halftime".
 - Heart rate never showed, either in its own top row spot or when it was set
   to take over a spot during your team's live games. (#12)
+- In overtime the game bar showed only "OT1", with no clock, since the
+  game page names the period "OT1" rather than a number. It now shows the
+  overtime clock, "OT1 9:54".
+- With no spoilers, the game bar still said "OT1" (or the shootout) during
+  extra time, which gave away that the game was tied. It now says just
+  "LIVE" then. With scores on, overtime shows as before.
 
 ## 1.1.0 (2026-11-19)
 
