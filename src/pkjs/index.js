@@ -53,7 +53,7 @@ var SETTINGS_KEY = 'settings';
 var DEFAULTS = {
   team: '', view: 'logo', homeOnly: false, noTeamGame: 'status',
   otherLive: 'off', otherLiveWhen: 'offDay', mode: 'time', timeZone: 'eastern',
-  showScores: false, liveInterval: 1, barColor: 'primary', customColor: 0x00AAAA,
+  showScores: false, liveOnly: false, liveInterval: 1, barColor: 'primary', customColor: 0x00AAAA,
   battery: 'always', seconds: false, secondsBacklight: false, countdownDetail: 'hours',
   bgColor: 'team', customBg: 0x000000, weather: 'off', tempUnits: 'f',
   zoneLeft: 'weather', zoneMiddle: 'date', zoneRight: 'status', middleAlign: 'balanced',
@@ -457,9 +457,10 @@ function gameMessage(game, s, now, league, wake) {
   msg.Day = when.day;
   msg.Time = when.time;
   // With no spoilers, overtime or a shootout would give away that the game
-  // was tied, so the watch shows just "LIVE" then.
-  msg.Detail = game.state === LIVE && (s.showScores || !extraTime(game.status))
-    ? game.status : '';
+  // was tied, so the watch shows just "LIVE" then, or the whole game with
+  // "Only show LIVE" on.
+  msg.Detail = game.state === LIVE &&
+    (s.showScores || (!s.liveOnly && !extraTime(game.status))) ? game.status : '';
   msg.AwayScore = s.showScores ? game.awayScore : -1;
   msg.HomeScore = s.showScores ? game.homeScore : -1;
   return msg;
@@ -776,6 +777,7 @@ if (typeof Pebble !== 'undefined') {
       mode: v('Mode', DEFAULTS.mode),
       timeZone: v('TimeZone', DEFAULTS.timeZone),
       showScores: !!v('ShowScores', DEFAULTS.showScores),
+      liveOnly: !!v('LiveOnly', DEFAULTS.liveOnly),
       liveInterval: +v('LiveInterval', DEFAULTS.liveInterval),
       barColor: v('BarColor', DEFAULTS.barColor),
       customColor: colorValue(v('CustomColor', DEFAULTS.customColor)),

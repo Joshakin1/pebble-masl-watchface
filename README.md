@@ -142,6 +142,7 @@ emulator, so spacing on a real watch will differ slightly.
 | Start times in | Eastern (as listed) / My time zone / Home team's time zone | Eastern |
 | Start time clock | Same as the watch's clock / 12 hour / 24 hour | Same as the watch |
 | Show scores | Off = no spoilers: period and clock only (just "LIVE" in overtime), finals skipped | Off |
+| Only show LIVE during games | On / off (only with scores off): no period or clock either | Off |
 | Update scores every | 1 / 2 / 5 minutes | 1 minute |
 | Heart rate every minute during my team's games | On / off (needs a team and a heart rate sensor) | Off |
 | During my team's games, show heart rate in | Off / Left spot / Middle spot / Right spot | Off |

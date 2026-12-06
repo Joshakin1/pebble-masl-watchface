@@ -71,6 +71,7 @@ module.exports = function () {
 
       // Live games
       show('LiveInterval', !!get('ShowScores'));
+      show('LiveOnly', !get('ShowScores'));
       show('LiveHeartRate', team);
     };
 

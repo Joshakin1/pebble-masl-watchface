@@ -454,6 +454,14 @@ module.exports = [
         defaultValue: false
       },
       {
+        type: 'toggle',
+        messageKey: 'LiveOnly',
+        label: 'Only show LIVE during games',
+        description: 'Hides the period and clock too, so how far along the ' +
+                     'game is (or if it went to overtime) stays a surprise.',
+        defaultValue: false
+      },
+      {
         type: 'select',
         messageKey: 'LiveInterval',
         label: 'Update scores every',
