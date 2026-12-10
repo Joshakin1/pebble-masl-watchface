@@ -17,48 +17,26 @@ listed under Unpublished:
 
 ## Unpublished
 
-Suggested version: **1.2.0** (it has a new feature).
+Nothing yet.
+
+## 1.2.0 (2026-12-09)
 
 ### Added
 
-- The game bar shows the game clock during live games, as time left in the
-  period like the arena clock: "LIVE - 2nd 9:39". It's as of the last score
-  update, so it doesn't tick between updates. Where the line is too wide for
-  the screen, "LIVE - " is dropped. (#11)
-- A font and size for the time, under Look in settings: LECO (42 or 28),
-  LECO Bold (38, 36 or 32), Bitham (42 or 34) or Roboto Bold (49), all built
-  into the watch. The default stays LECO 42. If the time is too wide for the
-  screen in the chosen size, the next size down is used.
-- With two league games live at once, the face shows the one closest to
-  the end: the one in the later period, or with both in the same period,
-  the one with less time left on the game clock. To keep two close games
-  from swapping back and forth, the game showing stays unless the other is
-  more than a minute closer to the end.
-- Other teams' live games, under Team and game in settings: while other
-  teams are playing and yours isn't, show their game in your team's look or
-  with both teams' logos. It can be only on days your team doesn't play (the
-  default once it's turned on) or whenever your team's game isn't live. Your
-  own live game always comes first. Off by default.
-- A countdown with the start time: "Countdown and start time" under "Before
-  the game, show". The start time moves up next to the opponent, "@ Wave -
-  Sat 7:05pm" over "in 3d 4h", or "@ Wave - 7:05pm" on game day. Where
-  that's too wide for the screen, the weekday is dropped.
-- "Only show LIVE during games", under Live games in settings while Show
-  scores is off: the game bar says just "LIVE" for the whole game, with no
-  period or clock. Off by default.
+- Game clock: live games show the period and time left, like
+  "LIVE - 2nd 9:39". (#11)
+- Time font: pick from LECO, LECO Bold, Bitham or Roboto Bold, in several
+  sizes.
+- Countdown and start time: shown together before the game.
+- Other teams' live games: an option to follow the league's live game while
+  your team isn't playing.
+- Only show LIVE: a no-spoilers option that hides the period and clock.
 
 ### Fixed
 
-- At halftime the game bar showed "3rd 15:00", since the ticker lists the
-  3rd during the break. It now says "Halftime".
-- Heart rate never showed, either in its own top row spot or when it was set
-  to take over a spot during your team's live games. (#12)
-- In overtime the game bar showed only "OT1", with no clock, since the
-  game page names the period "OT1" rather than a number. It now shows the
-  overtime clock, "OT1 9:54".
-- With no spoilers, the game bar still said "OT1" (or the shootout) during
-  extra time, which gave away that the game was tied. It now says just
-  "LIVE" then. With scores on, overtime shows as before.
+- Halftime: now says "Halftime" instead of "3rd 15:00".
+- Heart rate: now shows in the top row. (#12)
+- Overtime with no spoilers: shows "LIVE" so a tie isn't given away.
 
 ## 1.1.0 (2026-11-19)
 

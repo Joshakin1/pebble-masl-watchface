@@ -1,10 +1,11 @@
 A watchface for Major Arena Soccer League fans. Pick your team and its logo fills the face, with the next game underneath. Don't pick a team to get the league's next game, with both logos on a split background.
 
 GAME BAR
-• Before the game: opponent, date and start time, a countdown ("in 2h 05m"), or both. Shows "Today" on game day.
-• During the game: period and clock, plus the live score.
-• No-spoilers mode (the default) shows the period and clock but not the score.
+• Before the game: opponent, date and start time, a countdown ("in 2h 05m"), or the countdown with the start time. Shows "Today" on game day.
+• During the game: the period and game clock ("LIVE - 2nd 9:39"), plus the live score. Shows "Halftime" at the break and the clock in overtime.
+• No-spoilers mode (the default) shows the period and clock but not the score, and just "LIVE" in overtime so a tie isn't given away. Or show only "LIVE" for the whole game.
 • After the game: the final score for a few hours (when scores are on).
+• Other teams' live games: while your team isn't playing, follow the league's live game instead (off by default).
 • Start times in Eastern, your time zone, or the home team's.
 
 YOUR FACE, YOUR WAY
@@ -13,7 +14,7 @@ YOUR FACE, YOUR WAY
 • A top row with three spots for the date, weather, battery, Bluetooth, steps, heart rate or Quiet Time.
 • Spots can switch on their own: the battery when it's low, Bluetooth when your phone disconnects, heart rate while your team is playing, the UV index when it's high.
 • Larger text for the top row and the game bar, each on its own.
-• A choice of font and size for the time.
+• A choice of font and size for the time: LECO, LECO Bold, Bitham or Roboto Bold.
 • Battery as an icon, a percentage or both.
 • Nine date formats, 12/24 hour time, and optional seconds (always on, or only while the backlight is on).
 • Optional weather where you are (temperature, icon or both), from Open-Meteo.
@@ -21,6 +22,17 @@ YOUR FACE, YOUR WAY
 
 BATTERY-FRIENDLY
 Your phone does the fetching. The watch checks about once an hour between games and more often during live games. Seconds and the seconds countdown are off by default.
+
+WHAT IT USES
+• Connect to any website: your phone downloads the schedule and scores from DigitalShift, the stats service behind maslsoccer.com, and, only if you turn on weather or the UV index, the weather from Open-Meteo. It doesn't connect to anything else.
+• Use your location: only for weather and the UV index, and only when one of them is on. Your phone's location is rounded to about a kilometer before it's sent to Open-Meteo. With both off, your location is never read.
+• Health: steps and heart rate for the top row, read on the watch and never sent anywhere. If you choose to show heart rate during your team's games, the watch checks it more often while the game is live, then goes back to normal.
+• Add pins to your timeline: the store lists this one, but this face doesn't add any pins.
+• Your settings stay on your phone and watch. It doesn't use a Pebble account, and it doesn't collect or send any information about you.
+
+WANT MORE THAN THE NEXT GAME?
+Try the companion MASL Scores app for scores, the schedule and standings on your wrist:
+https://apps.repebble.com/c8a2a9c8648048c2ba5bc8e4
 
 Works on Pebble Time, Time Steel, Time Round, Pebble 2, Pebble 2 Duo, Pebble Time 2 and Pebble Round 2 (color, black-and-white and round).
 
