@@ -83,7 +83,10 @@
       "UVZone",
       "QuickView",
       "TimeFont",
-      "TimeSize"
+      "TimeSize",
+      "Stream",
+      "StreamLead",
+      "StreamZone"
     ],
     "resources": {
       "media": [

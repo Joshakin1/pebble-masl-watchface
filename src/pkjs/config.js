@@ -53,7 +53,8 @@ function zoneSelect(key, label, value) {
       { label: 'Steps today', value: 'steps' },
       { label: 'Heart rate', value: 'heartRate' },
       { label: 'Quiet Time bell', value: 'quiet' },
-      { label: 'UV index', value: 'uv' }
+      { label: 'UV index', value: 'uv' },
+      { label: 'Where the game streams', value: 'stream' }
     ]
   };
 }
@@ -332,6 +333,22 @@ module.exports = [
       },
       {
         type: 'select',
+        messageKey: 'StreamLead',
+        label: 'Show where the game streams',
+        description: 'For a spot set to it, or one it switches into. It stays up until the game ends.',
+        defaultValue: '30',
+        options: [
+          { label: '5 minutes before', value: '5' },
+          { label: '15 minutes before', value: '15' },
+          { label: '30 minutes before', value: '30' },
+          { label: '45 minutes before', value: '45' },
+          { label: '1 hour before', value: '60' },
+          { label: '2 hours before', value: '120' },
+          { label: 'Any time before', value: '0' }
+        ]
+      },
+      {
+        type: 'select',
         messageKey: 'Weather',
         label: 'Weather',
         description: "From your phone's location, every 30 minutes.",
@@ -439,7 +456,8 @@ module.exports = [
       swapSelect('DisconnectedZone', 'Phone disconnects'),
       swapSelect('QuietTimeZone', 'Quiet Time turns on'),
       swapSelect('UVZone', 'UV index gets high'),
-      swapSelect('LiveHeartRateZone', "My team's game is live (heart rate)")
+      swapSelect('LiveHeartRateZone', "My team's game is live (heart rate)"),
+      swapSelect('StreamZone', 'Game is coming up (where it streams)')
     ]
   },
   {

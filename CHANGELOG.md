@@ -17,7 +17,17 @@ listed under Unpublished:
 
 ## Unpublished
 
-Nothing yet.
+Suggested version: 1.3.0
+
+### Added
+
+- Where the game streams: a new top row item showing a two-letter code
+  for the service, like `GZ` for Golazo or `YT` for YouTube. It shows up
+  30 minutes before the start by default (adjustable from 5 minutes to
+  2 hours, or any time) and stays through the game. It can have a spot of
+  its own or switch into one, like heart rate does; sharing a spot with
+  heart rate, it shows before kickoff and heart rate takes over once the
+  game is live.
 
 ## 1.2.0 (2026-12-09)
 

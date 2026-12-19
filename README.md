@@ -19,8 +19,8 @@ emulator, so spacing on a real watch will differ slightly.
   smaller font, plus a large team logo
 - A top row with three spots, left, middle and right, each holding the date,
   the weather, the battery, Bluetooth, the battery and Bluetooth together,
-  steps today, heart rate, the Quiet Time bell, or the UV index.
-  By default: weather, date, battery and Bluetooth. On rectangular watches
+  steps today, heart rate, the Quiet Time bell, the UV index, or where the
+  game streams. By default: weather, date, battery and Bluetooth. On rectangular watches
   the middle is balanced between the other two (or the screen edge where one
   is empty) or centered on the screen. Round watches have no corners, so
   there the three are packed together in order and centered. When the row
@@ -41,6 +41,13 @@ emulator, so spacing on a real watch will differ slightly.
 - UV index (`UV 7`) from the same Open-Meteo weather, shown only when it's
   high (6 or more by default; 3, 8 or 11 can be picked instead) or always.
   It can also switch into a spot while it's high
+- Where the game streams, as a two-letter code taken from the game's
+  "Watch Live" link: `GZ` Golazo, `Y!` Yahoo, `SI` SI, `YT` YouTube,
+  `M+` MASL+, `NS` National Soccer Network, `P+` Paramount+, `FB` Fubo.
+  Any other service shows the first two letters of its website. Shows up
+  30 minutes before the start by default (5, 15, 45 minutes, 1 or 2 hours,
+  or any time can be picked instead), stays through the game, and is empty
+  once it's over. It can also switch into a spot for that time
 - Bluetooth indicator: shown only while the phone is disconnected (with a
   slash through it, red on color watches), always, or never
 - Steps today (`8432`, then `12.3k`) and the latest heart rate, each with a
@@ -52,10 +59,13 @@ emulator, so spacing on a real watch will differ slightly.
   setting is off, so the watch goes back to its own schedule
 - Spots that switch when something matters: one can show the battery when
   it's low, one Bluetooth while the phone is disconnected,
-  and one heart rate while your team's game is live. Each switches back
+  one heart rate while your team's game is live, and one where the game
+  streams from shortly before it starts. Each switches back
   afterwards, and does nothing if its item is already in another spot. If
   more than one picks the same spot, Bluetooth comes first, then the
-  battery (the two share the spot when both apply), then heart rate
+  battery (the two share the spot when both apply), then heart rate, then
+  the stream. So with heart rate and the stream in the same spot, the
+  stream shows before kickoff and heart rate once the game is live
 - Split view: your team's next game with both logos, the background split
   between the two teams' colors, and the bar in your team's accent color
 - League mode (no team picked): the next game anywhere in the MASL, always in
@@ -111,7 +121,7 @@ emulator, so spacing on a real watch will differ slightly.
 | Custom background color | Any Pebble color, used when the background is Custom | Black |
 | Show weather | Off / Temperature / Icon / Temperature and icon | Off |
 | Units | Fahrenheit / Celsius | Fahrenheit |
-| Left / Middle / Right | Empty / Date / Weather / Battery / Bluetooth / Battery and Bluetooth / Steps today / Heart rate / Quiet Time (a bell, crossed out while on) / UV index | Weather / Date / Battery and Bluetooth |
+| Left / Middle / Right | Empty / Date / Weather / Battery / Bluetooth / Battery and Bluetooth / Steps today / Heart rate / Quiet Time (a bell, crossed out while on) / UV index / Where the game streams | Weather / Date / Battery and Bluetooth |
 | Middle position | Balanced between left and right (or the screen edge) / Centered on the screen (rectangular watches) | Balanced |
 | Date format | `WED NOV 5` / `WED 5` / `NOV 5` / `5 NOV` / `WED 11/5` / `WED 5/11` / `11/5` / `5/11` / `2026-11-05` | `WED NOV 5` |
 | When the row is full, drop the | Month / Weekday (only for formats with both; ISO drops the year) | Month |
@@ -123,6 +133,7 @@ emulator, so spacing on a real watch will differ slightly.
 | Battery shows | Icon / Percentage / Icon and percentage | Icon |
 | Show UV index | Only when high / Always (when a spot is set to UV index) | Only when high |
 | UV index is high at | 3 / 6 / 8 / 11 or more | 6 |
+| Show where the game streams | 5 / 15 / 30 / 45 minutes, 1 / 2 hours before, or any time before (when a spot is set to it or it switches into one) | 30 minutes before |
 | When the UV index is high, show it in | Off / Left spot / Middle spot / Right spot | Off |
 | Larger top row text | On / off | Off |
 | Larger game bar text | On / off | Off |
@@ -133,6 +144,7 @@ emulator, so spacing on a real watch will differ slightly.
 | When the battery is low, show it in | Off / Left spot / Middle spot / Right spot | Off |
 | When the phone disconnects, show Bluetooth in | Off / Left spot / Middle spot / Right spot | Off |
 | When Quiet Time is on, show it in | Off / Left spot / Middle spot / Right spot | Off |
+| When a game is coming up, show where it streams in | Off / Left spot / Middle spot / Right spot | Off |
 | Home games only | On / off (only with a team picked) | Off |
 | When my team has no game listed | Say "No games listed" / League's next game, keep my team's logo and colors / League's next game in league mode (only with a team picked) | Say "No games listed" |
 | When other teams are playing live | Keep showing my team's game / Show their game in my team's look / Show their game with both teams' logos (only with a team picked) | Keep showing my team's game |

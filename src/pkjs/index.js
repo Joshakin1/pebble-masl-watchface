@@ -61,7 +61,7 @@ var DEFAULTS = {
   gameClock: 'watch', liveHeartRate: false, liveHeartRateZone: 'off',
   lowBatteryZone: 'off', disconnectedZone: 'off', quietTimeZone: 'off',
   batteryLow: 40, batteryCritical: 20, batteryText: 'icon',
-  uvShow: 'high', uvHigh: 6, uvZone: 'off',
+  uvShow: 'high', uvHigh: 6, uvZone: 'off', streamLead: 30, streamZone: 'off',
   largeBar: false, largeRow: false, quickView: 'slide',
   timeFont: 'leco', timeSizes: {}
 };
@@ -74,7 +74,7 @@ function swapZone(v) {
 
 // What a top row zone can hold, in the order of the watch's ITEM_* enum.
 var ZONE_ITEMS = ['none', 'date', 'weather', 'battery', 'bluetooth', 'status', 'steps',
-                  'heartRate', 'quiet', 'uv'];
+                  'heartRate', 'quiet', 'uv', 'stream'];
 // Date formats, in the order of the watch's DF_* enum.
 var DATE_FORMATS = ['dayMonthDate', 'dayDate', 'monthDate', 'dateMonth', 'dayMD', 'dayDM',
                     'md', 'dm', 'iso'];
@@ -187,6 +187,45 @@ function startText(start, home, timeZone) {
   return info ? zonedText(start, info.zone[0], info.zone[1]) : zonedText(start, 5, 'E');
 }
 
+// Where a game streams, from its "Watch Live" link, as the two-letter code
+// the top row's Stream item shows. Finished games drop the link.
+var STREAMS = [
+  [/golazo/i, 'GZ'],
+  [/yahoo\.com/i, 'Y!'],
+  [/(^|\.)si\.com/i, 'SI'],
+  [/youtube\.com|youtu\.be/i, 'YT'],
+  [/maslplus/i, 'M+'],
+  [/nationalsoccernetwork|national-soccer-network/i, 'NS'],
+  [/paramountplus/i, 'P+'],
+  [/fubo/i, 'FB']
+];
+
+// A service that isn't listed gets the first two letters of its domain,
+// "espn.com" -> "ES".
+function guessStream(url) {
+  var host = (url.match(/^https?:\/\/([^\/?#]+)/i) || [])[1] || '';
+  var parts = host.toLowerCase().replace(/^www\./, '').split('.');
+  var name = (parts.length > 1 ? parts[parts.length - 2] : parts[0]).replace(/[^a-z0-9]/g, '');
+  return name.slice(0, 2).toUpperCase();
+}
+
+// The stream code for one game's HTML, or '' if it has no Watch Live link.
+function streamCode(chunk) {
+  var links = chunk.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
+  for (var i = 0; i < links.length; i++) {
+    if (!/watch\s*live/i.test(stripTags(links[i]))) continue;
+    var href = decodeEntities((links[i].match(/href="([^"]*)"/i) || [])[1] || '');
+    if (!href) return '';
+    var host = (href.match(/^https?:\/\/([^\/?#]+)/i) || [])[1] || '';
+    for (var j = 0; j < STREAMS.length; j++) {
+      // The host for most; Golazo is a path on cbs.com.
+      if (STREAMS[j][0].test(j === 0 ? href : host)) return STREAMS[j][1];
+    }
+    return guessStream(href);
+  }
+  return '';
+}
+
 function parseTicker(html) {
   var games = [];
   var items = html.split('<li class="item"');
@@ -214,7 +253,8 @@ function parseTicker(html) {
       id: idMatch ? idMatch[1] : '',
       status: status,
       state: scheduled ? SCHEDULED : isFinal ? FINAL : status ? LIVE : NONE,
-      start: startTime(label)
+      start: startTime(label),
+      stream: isFinal ? '' : streamCode(c)
     });
   }
   return games;
@@ -425,7 +465,10 @@ function displayMessage(s) {
            LargeRow: s.largeRow ? 1 : 0,
            QuickView: s.quickView === 'logo' ? 1 : 0,
            TimeFont: Math.max(0, timeFontIndex(s.timeFont)),
-           TimeSize: timeSize(s) };
+           TimeSize: timeSize(s),
+           // Minutes before the start that the stream shows, 0 for any time.
+           StreamZone: swapZone(s.streamZone),
+           StreamLead: Math.max(0, Math.min(240, +s.streamLead || 0)) };
 }
 
 // Clay hands back colors as a number, but accept "#00AAAA" or "0x00AAAA" too.
@@ -440,7 +483,7 @@ function gameMessage(game, s, now, league, wake) {
   var msg = { Refresh: refreshDelay(game, s, now, wake), Status: '', League: league || 0 };
   if (!game) {
     msg.State = NONE;
-    msg.Away = msg.Home = msg.Day = msg.Time = msg.Detail = '';
+    msg.Away = msg.Home = msg.Day = msg.Time = msg.Detail = msg.Stream = '';
     msg.Start = 0;
     msg.AwayScore = msg.HomeScore = -1;
     msg.Status = s.team && s.homeOnly ? 'No home games listed' : 'No games listed';
@@ -461,6 +504,10 @@ function gameMessage(game, s, now, league, wake) {
   // "Only show LIVE" on.
   msg.Detail = game.state === LIVE &&
     (s.showScores || (!s.liveOnly && !extraTime(game.status))) ? game.status : '';
+  // Where it streams, until it's over. It doesn't give the score away. The
+  // watch holds it back until StreamLead minutes before the start, so it
+  // shows on time even between hourly refreshes.
+  msg.Stream = game.state === FINAL ? '' : game.stream || '';
   msg.AwayScore = s.showScores ? game.awayScore : -1;
   msg.HomeScore = s.showScores ? game.homeScore : -1;
   return msg;
@@ -808,6 +855,8 @@ if (typeof Pebble !== 'undefined') {
       uvShow: v('UVShow', DEFAULTS.uvShow),
       uvHigh: +v('UVHigh', DEFAULTS.uvHigh),
       uvZone: v('UVZone', DEFAULTS.uvZone),
+      streamLead: +v('StreamLead', DEFAULTS.streamLead),
+      streamZone: v('StreamZone', DEFAULTS.streamZone),
       largeBar: !!v('LargeBar', DEFAULTS.largeBar),
       largeRow: !!v('LargeRow', DEFAULTS.largeRow),
       quickView: v('QuickView', DEFAULTS.quickView),
@@ -834,6 +883,6 @@ if (typeof module !== 'undefined' && typeof Pebble === 'undefined') {
   module.exports = { parseTicker: parseTicker, pickGame: pickGame, pickShown: pickShown,
                      gameMessage: gameMessage, refreshDelay: refreshDelay,
                      weatherIcon: weatherIcon, parseClock: parseClock,
-                     liveDetail: liveDetail, liveText: liveText, liveProgress: liveProgress,
+                     liveDetail: liveDetail, streamCode: streamCode, liveText: liveText, liveProgress: liveProgress,
                      readClock: readClock, closestGame: closestGame, DEFAULTS: DEFAULTS };
 }

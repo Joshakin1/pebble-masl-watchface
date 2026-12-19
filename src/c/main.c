@@ -27,7 +27,7 @@
 #define PERSIST_KEY_VERSION 1
 #define PERSIST_KEY_GAME 2
 // Bump when Game changes shape so an old saved copy is ignored.
-#define PERSIST_VERSION 15
+#define PERSIST_VERSION 16
 
 // Minutes before asking the phone again when it hasn't said.
 #define DEFAULT_REFRESH 30
@@ -64,9 +64,10 @@ enum { LEAGUE_NONE, LEAGUE_KEEP_TEAM, LEAGUE_FULL };
 enum { WEATHER_OFF, WEATHER_TEMP, WEATHER_ICON, WEATHER_ICON_ONLY };
 // What a top row zone holds. ITEM_STATUS is the battery and Bluetooth side by
 // side. ITEM_QUIET is a bell, crossed out while Quiet Time is on. ITEM_UV is
-// "UV 7", from the weather. Keep in sync with ZONE_ITEMS in src/pkjs/index.js.
+// "UV 7", from the weather. ITEM_STREAM is where the game streams ("GZ"),
+// until it's over. Keep in sync with ZONE_ITEMS in src/pkjs/index.js.
 enum { ITEM_NONE, ITEM_DATE, ITEM_WEATHER, ITEM_BATTERY, ITEM_BLUETOOTH, ITEM_STATUS,
-       ITEM_STEPS, ITEM_HEART_RATE, ITEM_QUIET, ITEM_UV };
+       ITEM_STEPS, ITEM_HEART_RATE, ITEM_QUIET, ITEM_UV, ITEM_STREAM };
 enum { ZONE_LEFT, ZONE_MIDDLE, ZONE_RIGHT, NUM_ZONES };
 // Where the middle zone goes on rectangular screens: with equal space to the
 // left and right zones (or the screen edges where they're empty), or
@@ -151,6 +152,7 @@ typedef struct {
   char day[12];     // "Sat 11/28", in the zone chosen in settings
   char time[14];    // "10:05pm CST"
   char detail[20];  // period and clock while live ("2nd 4:12")
+  char stream[4];   // where the game streams ("GZ"), "" when unknown or over
   char status[24];  // shown when there's no game ("No games listed")
   int32_t start;    // kickoff, Unix time, 0 if unknown
   int16_t away_score;  // -1 when hidden (no-spoilers mode) or unknown
@@ -193,6 +195,8 @@ typedef struct {
   uint8_t quick_view;        // QV_*
   uint8_t time_font;         // TF_*
   uint8_t time_size;         // a size of that style from s_time_fonts, 0 for its largest
+  uint8_t stream_lead;       // minutes before the start the stream shows, 0 for any time
+  uint8_t stream_zone;       // 0 for off, or 1 + the ZONE_* that shows the stream while it's up
 } Game;
 
 typedef struct {
@@ -1227,6 +1231,15 @@ static void draw_battery_item(GContext *ctx, const Row *r, int16_t x, int16_t w,
                      GTextOverflowModeFill, GTextAlignmentLeft, NULL);
 }
 
+// Where the game streams, from the set number of minutes before the start
+// until it's over (the phone stops sending it then). Shown if the start
+// isn't known.
+static bool stream_shown(void) {
+  if (!s_game.stream[0]) return false;
+  if (s_game.state != STATE_SCHEDULED || !s_game.stream_lead || !s_game.start) return true;
+  return s_game.start - (int32_t)clock_now() <= s_game.stream_lead * 60;
+}
+
 // The UV index from the weather, while the weather is fresh.
 static bool uv_known(void) {
   return s_game.uv >= 0 && s_game.weather_time &&
@@ -1244,6 +1257,7 @@ static int16_t item_width(const Row *r, uint8_t item) {
     case ITEM_WEATHER: return r->weather ? weather_width(r->temp) : 0;
     case ITEM_BATTERY: return r->battery ? battery_width(r) : 0;
     case ITEM_UV: return r->uv ? text_width(r->uv_text, l->temp_font) : 0;
+    case ITEM_STREAM: return stream_shown() ? text_width(s_game.stream, l->temp_font) : 0;
     case ITEM_BLUETOOTH: return r->bluetooth ? bluetooth_w() : 0;
     case ITEM_STATUS: {
       int16_t bat = item_width(r, ITEM_BATTERY), bt = item_width(r, ITEM_BLUETOOTH);
@@ -1278,6 +1292,14 @@ static void draw_item(GContext *ctx, const Row *r, uint8_t item, int16_t x, int1
       if (r->uv) {
         graphics_context_set_text_color(ctx, fg);
         graphics_draw_text(ctx, r->uv_text, l->temp_font, GRect(x, l->temp_y, w + 4, l->date.size.h),
+                           GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+      }
+      break;
+    case ITEM_STREAM:
+      if (stream_shown()) {
+        graphics_context_set_text_color(ctx, fg);
+        graphics_draw_text(ctx, s_game.stream, l->temp_font,
+                           GRect(x, l->temp_y, w + 4, l->date.size.h),
                            GTextOverflowModeFill, GTextAlignmentLeft, NULL);
       }
       break;
@@ -1369,9 +1391,11 @@ static void take_zone(Row *r, uint8_t item, uint8_t zone, bool taken[]) {
 
 // Spots that change with what's going on, as chosen in settings, in order of
 // importance: Bluetooth while the phone is disconnected, the battery while
-// it's low, heart rate while the selected team's game is live, the UV index
-// while it's high, and Quiet Time while it's on. Each only takes its spot when
-// it isn't already showing in another one.
+// it's low, heart rate while the selected team's game is live, where the game
+// streams from the set time before it until it's over, the UV index while
+// it's high, and Quiet Time while it's on. Each only takes its spot when it
+// isn't already showing in another one. Sharing a spot, heart rate takes over
+// from the stream once the game is live.
 static void swap_zones(Row *r) {
   bool taken[NUM_ZONES] = { false };
   if (s_game.bt_zone && !r->connected) {
@@ -1390,6 +1414,9 @@ static void swap_zones(Row *r) {
       !item_in_row(r, ITEM_HEART_RATE)) {
     r->heart = heart_text();
     if (r->heart[0]) take_zone(r, ITEM_HEART_RATE, s_game.live_hr_zone, taken);
+  }
+  if (s_game.stream_zone && stream_shown() && !item_in_row(r, ITEM_STREAM)) {
+    take_zone(r, ITEM_STREAM, s_game.stream_zone, taken);
   }
   if (s_game.uv_zone && uv_high() && !item_in_row(r, ITEM_UV)) {
     r->uv = true;
@@ -1553,7 +1580,7 @@ static Game default_game(void) {
                  .zones = { ITEM_WEATHER, ITEM_DATE, ITEM_STATUS },
                  .battery_low = BATTERY_LOW_PERCENT,
                  .battery_critical = BATTERY_CRITICAL_PERCENT,
-                 .uv = -1, .uv_high = UV_HIGH_DEFAULT };
+                 .uv = -1, .uv_high = UV_HIGH_DEFAULT, .stream_lead = 30 };
 }
 
 #ifndef MASL_DEMO
@@ -1676,6 +1703,7 @@ static void inbox_received(DictionaryIterator *it, void *context) {
   read_string(it, MESSAGE_KEY_Day, s_game.day, sizeof(s_game.day));
   read_string(it, MESSAGE_KEY_Time, s_game.time, sizeof(s_game.time));
   read_string(it, MESSAGE_KEY_Detail, s_game.detail, sizeof(s_game.detail));
+  read_string(it, MESSAGE_KEY_Stream, s_game.stream, sizeof(s_game.stream));
   read_string(it, MESSAGE_KEY_Status, s_game.status, sizeof(s_game.status));
   if (read_int(it, MESSAGE_KEY_Mode, &n)) s_game.mode = n;
   if (read_int(it, MESSAGE_KEY_View, &n)) s_game.split = n;
@@ -1712,6 +1740,8 @@ static void inbox_received(DictionaryIterator *it, void *context) {
   if (read_int(it, MESSAGE_KEY_QuickView, &n)) s_game.quick_view = n;
   if (read_int(it, MESSAGE_KEY_TimeFont, &n)) s_game.time_font = n;
   if (read_int(it, MESSAGE_KEY_TimeSize, &n)) s_game.time_size = n;
+  if (read_int(it, MESSAGE_KEY_StreamLead, &n)) s_game.stream_lead = n;
+  if (read_int(it, MESSAGE_KEY_StreamZone, &n)) s_game.stream_zone = n;
   if (read_int(it, MESSAGE_KEY_UV, &n)) s_game.uv = n;
   if (read_int(it, MESSAGE_KEY_Temp, &n)) {
     s_game.temp = n;
