@@ -335,7 +335,7 @@ module.exports = [
         type: 'select',
         messageKey: 'StreamLead',
         label: 'Show where the game streams',
-        description: 'For a spot set to Where the game streams. It stays up until the game ends.',
+        description: 'For a spot set to it, or one it switches into. It stays up until the game ends.',
         defaultValue: '30',
         options: [
           { label: '5 minutes before', value: '5' },
@@ -456,7 +456,8 @@ module.exports = [
       swapSelect('DisconnectedZone', 'Phone disconnects'),
       swapSelect('QuietTimeZone', 'Quiet Time turns on'),
       swapSelect('UVZone', 'UV index gets high'),
-      swapSelect('LiveHeartRateZone', "My team's game is live (heart rate)")
+      swapSelect('LiveHeartRateZone', "My team's game is live (heart rate)"),
+      swapSelect('StreamZone', 'Game is coming up (where it streams)')
     ]
   },
   {

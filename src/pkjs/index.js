@@ -61,7 +61,7 @@ var DEFAULTS = {
   gameClock: 'watch', liveHeartRate: false, liveHeartRateZone: 'off',
   lowBatteryZone: 'off', disconnectedZone: 'off', quietTimeZone: 'off',
   batteryLow: 40, batteryCritical: 20, batteryText: 'icon',
-  uvShow: 'high', uvHigh: 6, uvZone: 'off', streamLead: 30,
+  uvShow: 'high', uvHigh: 6, uvZone: 'off', streamLead: 30, streamZone: 'off',
   largeBar: false, largeRow: false, quickView: 'slide',
   timeFont: 'leco', timeSizes: {}
 };
@@ -467,6 +467,7 @@ function displayMessage(s) {
            TimeFont: Math.max(0, timeFontIndex(s.timeFont)),
            TimeSize: timeSize(s),
            // Minutes before the start that the stream shows, 0 for any time.
+           StreamZone: swapZone(s.streamZone),
            StreamLead: Math.max(0, Math.min(240, +s.streamLead || 0)) };
 }
 
@@ -855,6 +856,7 @@ if (typeof Pebble !== 'undefined') {
       uvHigh: +v('UVHigh', DEFAULTS.uvHigh),
       uvZone: v('UVZone', DEFAULTS.uvZone),
       streamLead: +v('StreamLead', DEFAULTS.streamLead),
+      streamZone: v('StreamZone', DEFAULTS.streamZone),
       largeBar: !!v('LargeBar', DEFAULTS.largeBar),
       largeRow: !!v('LargeRow', DEFAULTS.largeRow),
       quickView: v('QuickView', DEFAULTS.quickView),

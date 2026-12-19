@@ -85,7 +85,8 @@
       "TimeFont",
       "TimeSize",
       "Stream",
-      "StreamLead"
+      "StreamLead",
+      "StreamZone"
     ],
     "resources": {
       "media": [

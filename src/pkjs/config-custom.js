@@ -14,7 +14,7 @@ module.exports = function () {
     var show = function (key, on) { showIf(item(key), on); };
 
     var SWAPS = ['LowBatteryZone', 'DisconnectedZone', 'QuietTimeZone', 'UVZone',
-                 'LiveHeartRateZone'];
+                 'LiveHeartRateZone', 'StreamZone'];
     var BOTH = ['dayMonthDate', 'dayMD', 'dayDM'];  // date formats with a weekday and a month
     var swaps = clayConfig.getItemById('Swaps');
 
@@ -62,6 +62,7 @@ module.exports = function () {
       show('UVShow', has('uv'));
       show('UVHigh', (has('uv') && get('UVShow') !== 'always') ||
                      (swapsOn && get('UVZone') !== 'off'));
+      show('StreamLead', has('stream') || (swapsOn && get('StreamZone') !== 'off'));
 
       // Switch spots automatically
       showIf(clayConfig.getItemById('SwapsNote'), swapsOn);
@@ -90,7 +91,8 @@ module.exports = function () {
     }
 
     ['Team', 'OtherLive', 'Mode','Seconds', 'TimeFont', 'BarColor', 'BgColor', 'ZoneLeft', 'ZoneMiddle', 'ZoneRight',
-     'DateFormat', 'Weather', 'Battery', 'LowBatteryZone', 'UVShow', 'UVZone', 'ShowScores']
+     'DateFormat', 'Weather', 'Battery', 'LowBatteryZone', 'UVShow', 'UVZone', 'StreamZone',
+     'ShowScores']
       .forEach(function (key) { var i = item(key); if (i) i.on('change', update); });
     update();
   });

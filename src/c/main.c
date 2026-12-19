@@ -196,6 +196,7 @@ typedef struct {
   uint8_t time_font;         // TF_*
   uint8_t time_size;         // a size of that style from s_time_fonts, 0 for its largest
   uint8_t stream_lead;       // minutes before the start the stream shows, 0 for any time
+  uint8_t stream_zone;       // 0 for off, or 1 + the ZONE_* that shows the stream while it's up
 } Game;
 
 typedef struct {
@@ -1390,9 +1391,11 @@ static void take_zone(Row *r, uint8_t item, uint8_t zone, bool taken[]) {
 
 // Spots that change with what's going on, as chosen in settings, in order of
 // importance: Bluetooth while the phone is disconnected, the battery while
-// it's low, heart rate while the selected team's game is live, the UV index
-// while it's high, and Quiet Time while it's on. Each only takes its spot when
-// it isn't already showing in another one.
+// it's low, heart rate while the selected team's game is live, where the game
+// streams from the set time before it until it's over, the UV index while
+// it's high, and Quiet Time while it's on. Each only takes its spot when it
+// isn't already showing in another one. Sharing a spot, heart rate takes over
+// from the stream once the game is live.
 static void swap_zones(Row *r) {
   bool taken[NUM_ZONES] = { false };
   if (s_game.bt_zone && !r->connected) {
@@ -1411,6 +1414,9 @@ static void swap_zones(Row *r) {
       !item_in_row(r, ITEM_HEART_RATE)) {
     r->heart = heart_text();
     if (r->heart[0]) take_zone(r, ITEM_HEART_RATE, s_game.live_hr_zone, taken);
+  }
+  if (s_game.stream_zone && stream_shown() && !item_in_row(r, ITEM_STREAM)) {
+    take_zone(r, ITEM_STREAM, s_game.stream_zone, taken);
   }
   if (s_game.uv_zone && uv_high() && !item_in_row(r, ITEM_UV)) {
     r->uv = true;
@@ -1735,6 +1741,7 @@ static void inbox_received(DictionaryIterator *it, void *context) {
   if (read_int(it, MESSAGE_KEY_TimeFont, &n)) s_game.time_font = n;
   if (read_int(it, MESSAGE_KEY_TimeSize, &n)) s_game.time_size = n;
   if (read_int(it, MESSAGE_KEY_StreamLead, &n)) s_game.stream_lead = n;
+  if (read_int(it, MESSAGE_KEY_StreamZone, &n)) s_game.stream_zone = n;
   if (read_int(it, MESSAGE_KEY_UV, &n)) s_game.uv = n;
   if (read_int(it, MESSAGE_KEY_Temp, &n)) {
     s_game.temp = n;
