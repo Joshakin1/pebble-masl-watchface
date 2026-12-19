@@ -53,7 +53,8 @@ function zoneSelect(key, label, value) {
       { label: 'Steps today', value: 'steps' },
       { label: 'Heart rate', value: 'heartRate' },
       { label: 'Quiet Time bell', value: 'quiet' },
-      { label: 'UV index', value: 'uv' }
+      { label: 'UV index', value: 'uv' },
+      { label: 'Where the game streams', value: 'stream' }
     ]
   };
 }
@@ -328,6 +329,22 @@ module.exports = [
         options: [
           { label: 'Month (WED 5)', value: 'month' },
           { label: 'Weekday (NOV 5 or 11/5)', value: 'weekday' }
+        ]
+      },
+      {
+        type: 'select',
+        messageKey: 'StreamLead',
+        label: 'Show where the game streams',
+        description: 'For a spot set to Where the game streams. It stays up until the game ends.',
+        defaultValue: '30',
+        options: [
+          { label: '5 minutes before', value: '5' },
+          { label: '15 minutes before', value: '15' },
+          { label: '30 minutes before', value: '30' },
+          { label: '45 minutes before', value: '45' },
+          { label: '1 hour before', value: '60' },
+          { label: '2 hours before', value: '120' },
+          { label: 'Any time before', value: '0' }
         ]
       },
       {
