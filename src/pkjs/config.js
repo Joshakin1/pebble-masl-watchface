@@ -350,7 +350,7 @@ module.exports = [
       {
         type: 'toggle',
         messageKey: 'StreamAwayOnly',
-        label: 'Only for away games',
+        label: 'Show the stream for away games only',
         description: 'Leave out where the game streams when your team plays at home.',
         defaultValue: false
       },
