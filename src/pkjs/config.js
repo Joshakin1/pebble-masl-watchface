@@ -348,6 +348,13 @@ module.exports = [
         ]
       },
       {
+        type: 'toggle',
+        messageKey: 'StreamAwayOnly',
+        label: 'Only for away games',
+        description: 'Leave out where the game streams when your team plays at home.',
+        defaultValue: false
+      },
+      {
         type: 'select',
         messageKey: 'Weather',
         label: 'Weather',

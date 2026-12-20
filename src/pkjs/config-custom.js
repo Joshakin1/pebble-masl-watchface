@@ -62,7 +62,9 @@ module.exports = function () {
       show('UVShow', has('uv'));
       show('UVHigh', (has('uv') && get('UVShow') !== 'always') ||
                      (swapsOn && get('UVZone') !== 'off'));
-      show('StreamLead', has('stream') || (swapsOn && get('StreamZone') !== 'off'));
+      var stream = has('stream') || (swapsOn && get('StreamZone') !== 'off');
+      show('StreamLead', stream);
+      show('StreamAwayOnly', stream && team);
 
       // Switch spots automatically
       showIf(clayConfig.getItemById('SwapsNote'), swapsOn);

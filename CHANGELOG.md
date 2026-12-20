@@ -28,6 +28,8 @@ Suggested version: 1.3.0
   its own or switch into one, like heart rate does; sharing a spot with
   heart rate, it shows before kickoff and heart rate takes over once the
   game is live.
+  With a team picked, "Only for away games" hides it when they're at
+  home.
 
 ## 1.2.0 (2026-12-09)
 

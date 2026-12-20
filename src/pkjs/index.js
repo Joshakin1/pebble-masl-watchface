@@ -62,6 +62,7 @@ var DEFAULTS = {
   lowBatteryZone: 'off', disconnectedZone: 'off', quietTimeZone: 'off',
   batteryLow: 40, batteryCritical: 20, batteryText: 'icon',
   uvShow: 'high', uvHigh: 6, uvZone: 'off', streamLead: 30, streamZone: 'off',
+  streamAwayOnly: false,
   largeBar: false, largeRow: false, quickView: 'slide',
   timeFont: 'leco', timeSizes: {}
 };
@@ -506,8 +507,10 @@ function gameMessage(game, s, now, league, wake) {
     (s.showScores || (!s.liveOnly && !extraTime(game.status))) ? game.status : '';
   // Where it streams, until it's over. It doesn't give the score away. The
   // watch holds it back until StreamLead minutes before the start, so it
-  // shows on time even between hourly refreshes.
-  msg.Stream = game.state === FINAL ? '' : game.stream || '';
+  // shows on time even between hourly refreshes. With "Only for away games"
+  // on, it's left out when the chosen team is at home.
+  var homeGame = s.team && s.streamAwayOnly && game.home === s.team;
+  msg.Stream = game.state === FINAL || homeGame ? '' : game.stream || '';
   msg.AwayScore = s.showScores ? game.awayScore : -1;
   msg.HomeScore = s.showScores ? game.homeScore : -1;
   return msg;
@@ -857,6 +860,7 @@ if (typeof Pebble !== 'undefined') {
       uvZone: v('UVZone', DEFAULTS.uvZone),
       streamLead: +v('StreamLead', DEFAULTS.streamLead),
       streamZone: v('StreamZone', DEFAULTS.streamZone),
+      streamAwayOnly: !!v('StreamAwayOnly', DEFAULTS.streamAwayOnly),
       largeBar: !!v('LargeBar', DEFAULTS.largeBar),
       largeRow: !!v('LargeRow', DEFAULTS.largeRow),
       quickView: v('QuickView', DEFAULTS.quickView),
