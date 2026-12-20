@@ -86,7 +86,8 @@
       "TimeSize",
       "Stream",
       "StreamLead",
-      "StreamZone"
+      "StreamZone",
+      "StreamAwayOnly"
     ],
     "resources": {
       "media": [
