@@ -17,19 +17,18 @@ listed under Unpublished:
 
 ## Unpublished
 
-Suggested version: 1.3.0
+Nothing yet.
+
+## 1.3.0 (2026-12-23)
 
 ### Added
 
-- Where the game streams: a new top row item showing a two-letter code
-  for the service, like `GZ` for Golazo or `YT` for YouTube. It shows up
-  30 minutes before the start by default (adjustable from 5 minutes to
-  2 hours, or any time) and stays through the game. It can have a spot of
-  its own or switch into one, like heart rate does; sharing a spot with
-  heart rate, it shows before kickoff and heart rate takes over once the
-  game is live.
-  With a team picked, "Show the stream for away games only" hides it
-  when they're at home.
+- Where the game streams: a new top row item with a short code for the
+  service, like `GZ` for Golazo or `YT` for YouTube. It shows from 30
+  minutes before the start (adjustable) through the end of the game, in a
+  spot of its own or switching into one. (#21)
+- Away games only: an option to show the stream only when your team is
+  on the road. (#22, #23)
 
 ## 1.2.0 (2026-12-09)
 
